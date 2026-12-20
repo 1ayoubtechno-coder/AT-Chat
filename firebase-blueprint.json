@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private owner-scoped user profile storing PII and identity key metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "email": { "type": "string", "description": "Private Google account email address." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "handle": { "type": "string", "description": "Public ChatAppAT username handle." },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "publicKeyBase64": { "type": "string", "description": "Base64-encoded X.509 ECDH P-256 public key." },
+        "keyFingerprint": { "type": "string", "description": "Formatted SHA-256 key safety fingerprint." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "handle", "publicKeyBase64", "keyFingerprint", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII discoverable contact directory entry with E2EE public key.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "discoverable": { "type": "boolean" },
+        "presence": { "type": "string", "enum": ["ONLINE", "AWAY", "OFFLINE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "handle", "publicKeyBase64", "keyFingerprint", "discoverable", "presence", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Encrypted direct message or personal vault conversation metadata.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "type": { "type": "string", "enum": ["DIRECT", "VAULT"] },
+        "createdBy": { "type": "string" },
+        "title": { "type": "string" },
+        "lastMessageCiphertext": { "type": "string" },
+        "lastMessageIv": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "VOICE", "IMAGE", "FILE", "CALL_LOG"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "verifiedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "type", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "End-to-end encrypted message envelope (text, voice note, file, image, or call log).",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "type": { "type": "string", "enum": ["TEXT", "VOICE", "IMAGE", "FILE", "CALL_LOG"] },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "attachmentId": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "waveform": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "memberUids", "type", "ciphertext", "iv", "status", "createdAt", "updatedAt"]
+    },
+    "EncryptedAttachment": {
+      "title": "EncryptedAttachment",
+      "description": "AES-256-GCM encrypted binary blob stored in Firestore for voice notes, images, and small files.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "byteSize": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "memberUids", "ciphertext", "iv", "mimeType", "byteSize", "createdAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Real-time call signaling record and history entry.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "callerId": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["VOICE", "VIDEO"] },
+        "status": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED", "DECLINED", "MISSED"] },
+        "safetyNumber": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "callerName": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "callerId", "calleeId", "memberUids", "callType", "status", "callerName", "calleeName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Owner-only private profile with email and E2EE key fingerprint."
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII discoverable contact directory exposing only public E2EE key and display metadata."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct and personal vault conversation documents scoped by memberUids."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Denormalized memberUids-scoped encrypted message envelopes."
+    },
+    "/conversations/{conversationId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/EncryptedAttachment" },
+      "description": "Immutable AES-256-GCM encrypted media and file blobs."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Real-time voice/video call signaling and terminal-locked history."
+    }
+  }
+}

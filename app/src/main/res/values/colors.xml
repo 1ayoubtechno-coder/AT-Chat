@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vault_obsidian">#FF090D12</color>
+    <color name="vault_surface">#FF0F151D</color>
+    <color name="vault_emerald">#FF22E3A1</color>
+</resources>

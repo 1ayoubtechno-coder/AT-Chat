@@ -1,0 +1,6 @@
+{
+  "name": "ChatAppAT",
+  "description": "End-to-end encrypted real-time chat app with modern dark mode, voice notes, file sharing, and voice/video calling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
